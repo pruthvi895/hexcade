@@ -1,1 +1,1 @@
-window.MAFIA_SERVER = '';
+window.MAFIA_SERVER = 'wss://contributed-illustrations-after-economy.trycloudflare.com';
