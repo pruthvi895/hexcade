@@ -1,1 +1,1 @@
-window.MAFIA_SERVER = 'wss://registration-residence-clip-specialist.trycloudflare.com';
+window.MAFIA_SERVER = 'wss://multimedia-chan-laughing-medieval.trycloudflare.com';
