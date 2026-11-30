@@ -1,0 +1,23 @@
+# Render Blueprint: Mafia Table room server on the free web service.
+# Free instances sleep after ~15 min idle and take ~50 s to wake; the web client
+# shows "Waking the server…" meanwhile and keeps retrying.
+services:
+  - type: web
+    name: mafia-room-server
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./server/Dockerfile
+    dockerContext: .
+    healthCheckPath: /healthz
+    autoDeploy: true
+    buildFilter:
+      paths:
+        - server/**
+    envVars:
+      - key: PCK_URL
+        value: https://pruthvi895.github.io/mafia-table-online/index.pck
+      - key: BOT_DELAY
+        value: "0.9"
+      - key: AFK
+        value: "60"

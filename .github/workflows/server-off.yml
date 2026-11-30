@@ -1,0 +1,30 @@
+# Tap "Run workflow" in the GitHub app: Actions -> Server OFF.
+name: Server OFF
+on:
+  workflow_dispatch:
+    inputs:
+      which:
+        description: Which server to turn off
+        type: choice
+        options: [both, cloud, laptop]
+        default: both
+permissions:
+  contents: write
+concurrency:
+  group: server-switch
+  cancel-in-progress: false
+jobs:
+  switch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Cloud server off (Render)
+        if: inputs.which != 'laptop'
+        env:
+          RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
+          RENDER_SERVICE_ID: ${{ vars.RENDER_SERVICE_ID }}
+        run: bash server/switch.sh cloud off
+      - name: Laptop server off (flag for the laptop watcher)
+        if: inputs.which != 'cloud'
+        run: bash server/switch.sh laptop off

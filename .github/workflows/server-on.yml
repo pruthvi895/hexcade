@@ -1,0 +1,30 @@
+# Tap "Run workflow" in the GitHub app: Actions -> Server ON.
+name: Server ON
+on:
+  workflow_dispatch:
+    inputs:
+      which:
+        description: Which server to turn on
+        type: choice
+        options: [both, cloud, laptop]
+        default: both
+permissions:
+  contents: write
+concurrency:
+  group: server-switch
+  cancel-in-progress: false
+jobs:
+  switch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Cloud server on (Render)
+        if: inputs.which != 'laptop'
+        env:
+          RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
+          RENDER_SERVICE_ID: ${{ vars.RENDER_SERVICE_ID }}
+        run: bash server/switch.sh cloud on
+      - name: Laptop server on (flag for the laptop watcher)
+        if: inputs.which != 'cloud'
+        run: bash server/switch.sh laptop on
