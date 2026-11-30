@@ -1,1 +1,1 @@
-window.MAFIA_SERVER = 'wss://contributed-illustrations-after-economy.trycloudflare.com';
+window.MAFIA_SERVER = 'wss://alien-comparative-honest-district.trycloudflare.com';
