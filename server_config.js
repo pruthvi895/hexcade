@@ -1,1 +1,1 @@
-window.MAFIA_SERVER = 'wss://underground-especially-substance-ratings.trycloudflare.com';
+window.MAFIA_SERVER = 'wss://preceding-practitioners-stakeholders-suits.trycloudflare.com';
