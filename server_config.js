@@ -1,1 +1,1 @@
-window.MAFIA_SERVER = 'wss://preceding-practitioners-stakeholders-suits.trycloudflare.com';
+window.MAFIA_SERVER = 'wss://nursing-marina-cleaners-match.trycloudflare.com';
