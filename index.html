@@ -89,7 +89,18 @@ body {
 	text-align: center;
 	z-index: 1;
 }
-		</style>
+		
+#gt-load{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;
+ background:radial-gradient(circle at 50% 35%,#1d1d24 0%,#0b0b0e 70%);color:#f3efe6;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;z-index:5;text-align:center;padding:24px}
+#gt-load h1{margin:0;font-size:clamp(28px,7vw,48px);letter-spacing:.08em;color:#ebbd5c;font-weight:800}
+#gt-load .sub{opacity:.75;font-size:clamp(14px,3.6vw,18px)}
+#gt-bar{width:min(420px,80vw);height:12px;border-radius:99px;background:#2a2a33;overflow:hidden}
+#gt-fill{height:100%;width:3%;background:linear-gradient(90deg,#ebbd5c,#ffd98a);transition:width .25s}
+#gt-pct{font-size:15px;opacity:.85}
+#gt-err{display:none;max-width:560px;background:#2a1a1e;border:1px solid #a14a52;border-radius:14px;padding:18px 20px;line-height:1.45;font-size:16px}
+#gt-err b{color:#ffb1a8}
+#gt-load button{font-size:18px;padding:12px 26px;border-radius:12px;border:0;background:#ebbd5c;color:#1a1206;font-weight:700;margin-top:6px}
+</style>
 		<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
 <link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
 <script>document.write('<script src="server_config.js?v='+Date.now()+'"><\/script>');document.write('<script src="cloud_config.js?v='+Date.now()+'"><\/script>');document.write('<script src="voice.js?v='+Date.now()+'"><\/script>')</script><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
@@ -103,16 +114,55 @@ body {
 			Your browser does not support JavaScript.
 		</noscript>
 
-		<div id="status">
+		<div id="gt-load"><h1>GAME TABLE</h1><div class="sub">Mafia · Poker · Chess · Blackjack · Vault 26 · Ludo · Snakes &amp; Ladders · Tycoon</div>
+			<div id="gt-bar"><div id="gt-fill"></div></div><div id="gt-pct">Loading the games… (about 20 MB, first visit only)</div>
+			<div id="gt-err"></div><button id="gt-reload" style="display:none" onclick="location.reload()">Reload</button></div>
+		<div id="status" style="display:none">
 			<img id="status-splash" class="show-image--true fullsize--true use-filter--true" src="index.png" alt="">
 			<progress id="status-progress"></progress>
 			<div id="status-notice"></div>
 		</div>
 
+		<script>
+// Game Table loader: friendly progress + plain-language errors instead of a black screen.
+(function () {
+	var ua = navigator.userAgent || '';
+	var isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+	window.GT_IS_IOS = isIOS;
+	// iPhones report devicePixelRatio 3: a 3x canvas costs a lot of GPU memory and can make
+	// Safari drop the WebGL context (black screen). Cap it at 2 on iOS.
+	if (isIOS && window.devicePixelRatio > 2) {
+		try { Object.defineProperty(window, 'devicePixelRatio', { get: function () { return 2; }, configurable: true }); } catch (e) {}
+	}
+	window.gtFail = function (html) {
+		var e = document.getElementById('gt-err');
+		e.innerHTML = html; e.style.display = 'block';
+		document.getElementById('gt-bar').style.display = 'none';
+		document.getElementById('gt-pct').style.display = 'none';
+		document.getElementById('gt-reload').style.display = 'inline-block';
+	};
+	window.gtCheck = function () {
+		var c = document.createElement('canvas');
+		var gl2 = null; try { gl2 = c.getContext('webgl2'); } catch (e) {}
+		var why = [];
+		if (typeof WebAssembly !== 'object') why.push(isIOS ? 'WebAssembly is switched off. This happens with iPhone <b>Lockdown Mode</b>: open Settings › Privacy &amp; Security › Lockdown Mode and exclude this website (or turn it off), then reload.' : 'This browser has WebAssembly switched off.');
+		if (!gl2) why.push(isIOS ? 'WebGL 2 is not available. Please update to <b>iOS 15 or newer</b> (Settings › General › Software Update).' : 'WebGL 2 graphics are not available. Update the browser, turn on hardware acceleration, or try Chrome, Edge, Firefox or Safari 15+.');
+		return why;
+	};
+	window.addEventListener('error', function (ev) { if (!window.__godot_ready) window.__gt_lastErr = String(ev.message || ev.error || ''); });
+	setTimeout(function () {
+		if (!window.__godot_ready && document.getElementById('gt-err').style.display !== 'block') {
+			document.getElementById('gt-pct').innerHTML = 'Still loading… this can take a minute on a slow connection.<br>If it stays stuck, tap Reload. On iPhone, close other Safari tabs first.';
+			document.getElementById('gt-reload').style.display = 'inline-block';
+		}
+	}, 45000);
+}());
+		</script>
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":9011332,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":9924336,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
+GODOT_CONFIG['ensureCrossOriginIsolationHeaders'] = false;  // single-threaded build: no COOP/COEP needed (GitHub Pages cannot send them)
 const engine = new Engine(GODOT_CONFIG);
 
 (function () {
@@ -151,6 +201,8 @@ const engine = new Engine(GODOT_CONFIG);
 
 	function displayFailureNotice(err) {
 		console.error(err);
+		var m = (err && err.message) ? err.message : String(err || 'unknown error');
+		window.gtFail('<b>The games could not start.</b><br>' + m.replace(/</g, '&lt;') + '<br><br>' + (window.GT_IS_IOS ? 'On iPhone: update iOS, close other tabs, make sure Lockdown Mode is off for this site, then tap Reload.' : 'Try reloading, or use an up-to-date Chrome, Edge, Firefox or Safari.'));
 		if (err instanceof Error) {
 			setStatusNotice(err.message);
 		} else if (typeof err === 'string') {
@@ -166,6 +218,8 @@ const engine = new Engine(GODOT_CONFIG);
 		threads: GODOT_THREADS_ENABLED,
 	});
 
+	const why = window.gtCheck();
+	if (why.length) { window.gtFail('<b>This browser can\'t run the games yet.</b><br><br>' + why.join('<br><br>')); return; }
 	if (missing.length !== 0) {
 		if (GODOT_CONFIG['serviceWorker'] && GODOT_CONFIG['ensureCrossOriginIsolationHeaders'] && 'serviceWorker' in navigator) {
 			let serviceWorkerRegistrationPromise;
@@ -202,6 +256,9 @@ const engine = new Engine(GODOT_CONFIG);
 		engine.startGame({
 			'onProgress': function (current, total) {
 				if (current > 0 && total > 0) {
+					var pc = Math.min(99, Math.round(100 * current / total));
+					document.getElementById('gt-fill').style.width = pc + '%';
+					document.getElementById('gt-pct').textContent = 'Loading the games… ' + pc + '%';
 					statusProgress.value = current;
 					statusProgress.max = total;
 				} else {
@@ -211,6 +268,14 @@ const engine = new Engine(GODOT_CONFIG);
 			},
 		}).then(() => {
 			setStatusMode('hidden');
+			window.__godot_ready = true;
+			var ld = document.getElementById('gt-load'); if (ld) ld.remove();
+			var cv = document.getElementById('canvas');
+			cv.addEventListener('webglcontextlost', function (ev) {
+				ev.preventDefault();
+				var d = document.createElement('div'); d.id = 'gt-load'; d.innerHTML = '<h1>GAME TABLE</h1><div id="gt-err" style="display:block"><b>The graphics were reset by the browser</b> (usually low memory on the phone). Close other tabs and tap Reload.</div><button onclick="location.reload()">Reload</button>';
+				document.body.appendChild(d);
+			});
 		}, displayFailureNotice);
 	}
 }());
