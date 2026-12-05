@@ -3,7 +3,9 @@
 	<head>
 		<meta charset="utf-8">
 		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
-		<title>Mafia Table Online</title>
+		<title>Hexcade</title>
+		<meta name="description" content="Hexcade: Mafia, poker, chess, Ludo and 26 more games to play with friends in your browser. Bots fill empty seats.">
+		<meta name="theme-color" content="#05060e">
 		<style>
 html, body, #canvas {
 	margin: 0;
@@ -91,15 +93,15 @@ body {
 }
 		
 #gt-load{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;
- background:radial-gradient(circle at 50% 35%,#1d1d24 0%,#0b0b0e 70%);color:#f3efe6;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;z-index:5;text-align:center;padding:24px}
-#gt-load h1{margin:0;font-size:clamp(28px,7vw,48px);letter-spacing:.08em;color:#ebbd5c;font-weight:800}
+ background:radial-gradient(circle at 50% 30%,#141a3a 0%,#05060e 70%);color:#eaf2ff;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;z-index:5;text-align:center;padding:24px}
+#gt-load h1{margin:0;font-size:clamp(30px,8vw,54px);letter-spacing:.16em;color:#eaf2ff;font-weight:800;text-shadow:0 0 18px rgba(41,230,255,.65),0 0 2px #29e6ff}
 #gt-load .sub{opacity:.75;font-size:clamp(14px,3.6vw,18px)}
-#gt-bar{width:min(420px,80vw);height:12px;border-radius:99px;background:#2a2a33;overflow:hidden}
-#gt-fill{height:100%;width:3%;background:linear-gradient(90deg,#ebbd5c,#ffd98a);transition:width .25s}
+#gt-bar{width:min(420px,80vw);height:10px;border-radius:2px;background:#12172f;border:1px solid #232a4d;overflow:hidden}
+#gt-fill{height:100%;width:3%;background:linear-gradient(90deg,#29e6ff,#9b7bff,#ff4fcf);box-shadow:0 0 12px #29e6ff;transition:width .25s}
 #gt-pct{font-size:15px;opacity:.85}
 #gt-err{display:none;max-width:560px;background:#2a1a1e;border:1px solid #a14a52;border-radius:14px;padding:18px 20px;line-height:1.45;font-size:16px}
 #gt-err b{color:#ffb1a8}
-#gt-load button{font-size:18px;padding:12px 26px;border-radius:12px;border:0;background:#ebbd5c;color:#1a1206;font-weight:700;margin-top:6px}
+#gt-load button{font-size:18px;padding:12px 26px;border-radius:4px;border:1px solid #ff4fcf;background:#2a0f2a;color:#ffd6f4;font-weight:700;margin-top:6px}
 </style>
 		<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
 <link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
@@ -114,7 +116,7 @@ body {
 			Your browser does not support JavaScript.
 		</noscript>
 
-		<div id="gt-load"><h1>GAME TABLE</h1><div class="sub">Mafia · Poker · Chess · Blackjack · Vault 26 · Ludo · Snakes &amp; Ladders · Tycoon</div>
+		<div id="gt-load"><h1>HEXCADE</h1><div class="sub">30 games with friends · Mafia · Poker · Chess · Ludo · Teen Patti · Rummy · Carrom · and more</div>
 			<div id="gt-bar"><div id="gt-fill"></div></div><div id="gt-pct">Loading the games… (about 20 MB, first visit only)</div>
 			<div id="gt-err"></div><button id="gt-reload" style="display:none" onclick="location.reload()">Reload</button></div>
 		<div id="status" style="display:none">
@@ -124,7 +126,7 @@ body {
 		</div>
 
 		<script>
-// Game Table loader: friendly progress + plain-language errors instead of a black screen.
+// Hexcade loader: friendly progress + plain-language errors instead of a black screen.
 (function () {
 	var ua = navigator.userAgent || '';
 	var isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -160,7 +162,7 @@ body {
 		</script>
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":9997220,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":10263392,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 GODOT_CONFIG['ensureCrossOriginIsolationHeaders'] = false;  // single-threaded build: no COOP/COEP needed (GitHub Pages cannot send them)
 const engine = new Engine(GODOT_CONFIG);
@@ -273,7 +275,7 @@ const engine = new Engine(GODOT_CONFIG);
 			var cv = document.getElementById('canvas');
 			cv.addEventListener('webglcontextlost', function (ev) {
 				ev.preventDefault();
-				var d = document.createElement('div'); d.id = 'gt-load'; d.innerHTML = '<h1>GAME TABLE</h1><div id="gt-err" style="display:block"><b>The graphics were reset by the browser</b> (usually low memory on the phone). Close other tabs and tap Reload.</div><button onclick="location.reload()">Reload</button>';
+				var d = document.createElement('div'); d.id = 'gt-load'; d.innerHTML = '<h1>HEXCADE</h1><div id="gt-err" style="display:block"><b>The graphics were reset by the browser</b> (usually low memory on the phone). Close other tabs and tap Reload.</div><button onclick="location.reload()">Reload</button>';
 				document.body.appendChild(d);
 			});
 		}, displayFailureNotice);

@@ -1,1 +1,1 @@
-window.MAFIA_SERVER = 'wss://editions-mere-individually-hygiene.trycloudflare.com';
+window.MAFIA_SERVER = window.MAFIA_SERVER || '';
