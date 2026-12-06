@@ -148,12 +148,12 @@ body {
 	if (isIOS && window.devicePixelRatio > 2) {
 		try { Object.defineProperty(window, 'devicePixelRatio', { get: function () { return 2; }, configurable: true }); } catch (e) {}
 	}
+	// The loader card can already be gone (game started, or the page is navigating away).
+	window.gtShow = function (id, display) { var el = document.getElementById(id); if (el) el.style.display = display; };
 	window.gtFail = function (html) {
 		var e = document.getElementById('gt-err');
-		e.innerHTML = html; e.style.display = 'block';
-		document.getElementById('gt-bar').style.display = 'none';
-		document.getElementById('gt-pct').style.display = 'none';
-		document.getElementById('gt-reload').style.display = 'inline-block';
+		if (e) { e.innerHTML = html; e.style.display = 'block'; }
+		gtShow('gt-bar', 'none'); gtShow('gt-pct', 'none'); gtShow('gt-reload', 'inline-block');
 	};
 	window.gtCheck = function () {
 		var c = document.createElement('canvas');
@@ -165,16 +165,17 @@ body {
 	};
 	window.addEventListener('error', function (ev) { if (!window.__godot_ready) window.__gt_lastErr = String(ev.message || ev.error || ''); });
 	setTimeout(function () {
-		if (!window.__godot_ready && document.getElementById('gt-err').style.display !== 'block') {
-			document.getElementById('gt-pct').innerHTML = 'Still loading… this can take a minute on a slow connection.<br>If it stays stuck, tap Reload. On iPhone, close other Safari tabs first.';
-			document.getElementById('gt-reload').style.display = 'inline-block';
+		var err = document.getElementById('gt-err'), pct = document.getElementById('gt-pct');
+		if (!window.__godot_ready && err && pct && err.style.display !== 'block') {
+			pct.innerHTML = 'Still loading… this can take a minute on a slow connection.<br>If it stays stuck, tap Reload. On iPhone, close other Safari tabs first.';
+			gtShow('gt-reload', 'inline-block');
 		}
 	}, 45000);
 }());
 		</script>
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":5776260,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":5776244,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 GODOT_CONFIG['ensureCrossOriginIsolationHeaders'] = false;  // single-threaded build: no COOP/COEP needed (GitHub Pages cannot send them)
 const engine = new Engine(GODOT_CONFIG);
@@ -271,8 +272,9 @@ const engine = new Engine(GODOT_CONFIG);
 			'onProgress': function (current, total) {
 				if (current > 0 && total > 0) {
 					var pc = Math.min(99, Math.round(100 * current / total));
-					document.getElementById('gt-fill').style.width = pc + '%';
-					document.getElementById('gt-pct').textContent = 'Loading the games… ' + pc + '%';
+					var fill = document.getElementById('gt-fill'), pct = document.getElementById('gt-pct');
+					if (fill) fill.style.width = pc + '%';
+					if (pct) pct.textContent = 'Loading the games… ' + pc + '%';
 					statusProgress.value = current;
 					statusProgress.max = total;
 				} else {
