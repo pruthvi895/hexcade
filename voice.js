@@ -1,4 +1,4 @@
-// Mafia Table voice/video (WebRTC, peer-to-peer). The game server only relays
+// Hexcade voice/video (WebRTC, peer-to-peer). The game server only relays
 // signalling between players it allows to hear each other right now (day: the
 // living; night: Mafia only; removed players: their own channel). Public STUN
 // only, no TURN: strict NATs can fail -> "voice unavailable on this network".
