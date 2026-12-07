@@ -117,7 +117,7 @@ body {
 		</noscript>
 
 		<div id="gt-load"><h1>HEXCADE</h1><div class="sub">38 games with friends · Mafia · Poker · Chess · Ludo · Teen Patti · Rummy · Carrom · and more</div>
-			<div id="gt-bar"><div id="gt-fill"></div></div><div id="gt-pct">Loading the games… (about 20 MB, first visit only)</div>
+			<div id="gt-bar"><div id="gt-fill"></div></div><div id="gt-pct">Loading the games… (about 17 MB the first time, much less after that)</div>
 			<div id="gt-err"></div><button id="gt-reload" style="display:none" onclick="location.reload()">Reload</button></div>
 		<div id="status" style="display:none">
 			<img id="status-splash" class="show-image--true fullsize--true use-filter--true" src="index.png" alt="">
@@ -173,9 +173,54 @@ body {
 	}, 45000);
 }());
 		</script>
+		<script>
+// Smaller download: the engine (index.wasm, about 40 MB) is also published gzipped as
+// index.wasm.gz (about 10 MB). Fetch that and unpack it in the browser, whether or not the
+// host compresses .wasm itself. Anything unusual (old browser, missing file, data that is
+// not gzip) falls back to the plain file, so the page always starts.
+(function () {
+	if (!window.fetch || !window.ReadableStream || typeof DecompressionStream === 'undefined') return;
+	var plainFetch = window.fetch.bind(window);
+	var failed = false;
+	function unpack(res) {
+		var reader = res.body.getReader();
+		return reader.read().then(function (first) {
+			var head = first.value;
+			var gz = !!(head && head.length > 1 && head[0] === 0x1f && head[1] === 0x8b);
+			var body = new ReadableStream({
+				start: function (c) { if (head) c.enqueue(head); if (first.done) c.close(); },
+				pull: function (c) { return reader.read().then(function (r) { if (r.done) c.close(); else c.enqueue(r.value); }); },
+				cancel: function (why) { return reader.cancel(why); },
+			});
+			if (gz) body = body.pipeThrough(new DecompressionStream('gzip'));
+			return new Response(body, { status: 200, headers: { 'Content-Type': 'application/wasm' } });
+		});
+	}
+	window.fetch = function (input, init) {
+		var url = typeof input === 'string' ? input : '';
+		if (failed || init || !/(^|\/)index\.wasm$/.test(url)) return plainFetch(input, init);
+		function viaGz() {
+			return plainFetch(url + '.gz').then(function (res) {
+				if (!res.ok || !res.body) throw new Error('no ' + url + '.gz');
+				return unpack(res);
+			}).catch(function (e) {
+				failed = true;
+				console.warn('Hexcade: using the uncompressed engine file:', e && e.message);
+				return plainFetch(input);
+			});
+		}
+		// If the host already compresses index.wasm (gzip or brotli), take the plain file:
+		// it is as small, and the browser can reuse its compiled copy on the next visit.
+		return plainFetch(url, { method: 'HEAD' }).then(function (h) {
+			var enc = (h.ok && h.headers.get('Content-Encoding')) || '';
+			return /gzip|br|zstd|deflate/i.test(enc) ? plainFetch(input) : viaGz();
+		}, viaGz);
+	};
+}());
+		</script>
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":7398272,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":7477704,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 GODOT_CONFIG['ensureCrossOriginIsolationHeaders'] = false;  // single-threaded build: no COOP/COEP needed (GitHub Pages cannot send them)
 const engine = new Engine(GODOT_CONFIG);
