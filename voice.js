@@ -108,7 +108,7 @@
       }
     };
     pc.onconnectionstatechange = function () {
-      if (pc.connectionState === 'failed') V.status = 'voice unavailable on this network';
+      if (pc.connectionState === 'failed') V.status = 'Voice unavailable here';
     };
     return p;
   }
@@ -121,8 +121,8 @@
 
   V.join = async function (video, myName) {
     V.myName = myName || 'You';
-    if (!supported()) { V.status = 'voice unavailable on this network'; return; }
-    if (!window.isSecureContext) { V.status = 'voice needs https'; return; }
+    if (!supported()) { V.status = 'Voice unavailable here'; return; }
+    if (!window.isSecureContext) { V.status = 'Voice needs https'; return; }
     try {
       V.stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: video ? { width: 160, height: 120 } : false });
       V.video = !!video; V.status = 'on'; V.muted = false;
@@ -134,7 +134,13 @@
         addTile(V.localVideo, 'You');
       }
       V.out.push({ t: 'voice_join', video: !!video });
-    } catch (e) { V.status = 'mic blocked (' + e.name + ')'; }
+    } catch (e) {
+      // Plain words for players instead of the browser's error name.
+      var n = e && e.name;
+      // Short, so the line fits beside the Voice and Video buttons on a phone.
+      V.status = n === 'NotFoundError' || n === 'OverconstrainedError' ? (video ? 'No camera' : 'No mic found')
+        : n === 'NotReadableError' ? 'Mic in use' : 'Mic blocked';
+    }
   };
 
   V.leave = function () {
