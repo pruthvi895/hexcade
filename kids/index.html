@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
+		<title>Hexcade Kids</title>
+		<meta name="description" content="Hexcade Kids: learning games, languages, colouring and drawing with a friendly owl. No ads, no sign-in, progress stays on the device.">
+		<meta name="theme-color" content="#ffb52e">
+		<style>
+html, body, #canvas {
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+body {
+	color: white;
+	background-color: black;
+	overflow: hidden;
+	touch-action: none;
+}
+
+#canvas {
+	display: block;
+}
+
+#canvas:focus {
+	outline: none;
+}
+
+#status, #status-splash, #status-progress {
+	position: absolute;
+	left: 0;
+	right: 0;
+}
+
+#status, #status-splash {
+	top: 0;
+	bottom: 0;
+}
+
+#status {
+	background-color: #242424;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	align-items: center;
+	visibility: hidden;
+}
+
+#status-splash {
+	max-height: 100%;
+	max-width: 100%;
+	margin: auto;
+}
+
+#status-splash.show-image--false {
+	display: none;
+}
+
+#status-splash.fullsize--true {
+	height: 100%;
+	width: 100%;
+	object-fit: contain;
+}
+
+#status-splash.use-filter--false {
+	image-rendering: pixelated;
+}
+
+#status-progress, #status-notice {
+	display: none;
+}
+
+#status-progress {
+	bottom: 10%;
+	width: 50%;
+	margin: 0 auto;
+}
+
+#status-notice {
+	background-color: #5b3943;
+	border-radius: 0.5rem;
+	border: 1px solid #9b3943;
+	color: #e0e0e0;
+	font-family: 'Noto Sans', 'Droid Sans', Arial, sans-serif;
+	line-height: 1.3;
+	margin: 0 2rem;
+	overflow: hidden;
+	padding: 1rem;
+	text-align: center;
+	z-index: 1;
+}
+		
+#gt-load{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;
+ background:radial-gradient(circle at 50% 30%,#fff3c4 0%,#ffc94d 70%);color:#2b2340;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;z-index:5;text-align:center;padding:24px}
+#gt-load h1{margin:0;font-size:clamp(30px,8vw,54px);letter-spacing:.08em;color:#5b3bd6;font-weight:800;text-shadow:0 3px 0 #fff}
+#gt-load .sub{opacity:.75;font-size:clamp(14px,3.6vw,18px)}
+#gt-bar{width:min(420px,80vw);height:14px;border-radius:8px;background:#fff7dd;border:2px solid #ffffff;overflow:hidden}
+#gt-fill{height:100%;width:3%;background:linear-gradient(90deg,#27c46b,#1e9bff,#ff5d8f);transition:width .25s}
+#gt-pct{font-size:15px;opacity:.85}
+#gt-err{display:none;max-width:560px;background:#2a1a1e;border:1px solid #a14a52;border-radius:14px;padding:18px 20px;line-height:1.45;font-size:16px}
+#gt-err b{color:#ffb1a8}
+#gt-load button{font-size:18px;padding:12px 26px;border-radius:4px;border:1px solid #ff4fcf;background:#2a0f2a;color:#ffd6f4;font-weight:700;margin-top:6px}
+</style>
+		<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
+<link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+	<script>window.HEXCADE_SHARED_ENGINE='../';</script></head>
+	<body>
+		<canvas id="canvas">
+			Your browser does not support the canvas tag.
+		</canvas>
+
+		<noscript>
+			Your browser does not support JavaScript.
+		</noscript>
+
+		<div id="gt-load"><h1>HEXCADE KIDS</h1><div class="sub">Learning games · Languages · Colouring · Drawing · with your owl friend</div>
+			<div id="gt-bar"><div id="gt-fill"></div></div><div id="gt-pct">Getting ready… (about 12 MB the first time, much less after that)</div>
+			<div id="gt-err"></div><button id="gt-reload" style="display:none" onclick="location.reload()">Reload</button></div>
+		<div id="status" style="display:none">
+			<img id="status-splash" class="show-image--true fullsize--true use-filter--true" src="index.png" alt="">
+			<progress id="status-progress"></progress>
+			<div id="status-notice"></div>
+		</div>
+
+		<script>
+// Wake the room server while the game downloads. A free Render server sleeps after 15 minutes
+// idle and takes about 50 s to start; pinging now overlaps that with the download.
+(function () {
+	try {
+		var hs = [].concat(window.MAFIA_SERVER ? [window.MAFIA_SERVER] : [], window.MAFIA_CLOUD_SERVERS || []);
+		hs.forEach(function (u) {
+			if (!u || !/^wss?:\/\//.test(String(u))) return;
+			var h = String(u).replace(/^wss:/, 'https:').replace(/^ws:/, 'http:').replace(/\/$/, '') + '/healthz';
+			fetch(h, { mode: 'no-cors', cache: 'no-store' }).catch(function () {});
+		});
+	} catch (e) {}
+}());
+// Hexcade loader: friendly progress + plain-language errors instead of a black screen.
+(function () {
+	var ua = navigator.userAgent || '';
+	var isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+	window.GT_IS_IOS = isIOS;
+	// iPhones report devicePixelRatio 3: a 3x canvas costs a lot of GPU memory and can make
+	// Safari drop the WebGL context (black screen). Cap it at 2 on iOS.
+	if (isIOS && window.devicePixelRatio > 2) {
+		try { Object.defineProperty(window, 'devicePixelRatio', { get: function () { return 2; }, configurable: true }); } catch (e) {}
+	}
+	// The loader card can already be gone (game started, or the page is navigating away).
+	window.gtShow = function (id, display) { var el = document.getElementById(id); if (el) el.style.display = display; };
+	window.gtFail = function (html) {
+		var e = document.getElementById('gt-err');
+		if (e) { e.innerHTML = html; e.style.display = 'block'; }
+		gtShow('gt-bar', 'none'); gtShow('gt-pct', 'none'); gtShow('gt-reload', 'inline-block');
+	};
+	window.gtCheck = function () {
+		var c = document.createElement('canvas');
+		var gl2 = null; try { gl2 = c.getContext('webgl2'); } catch (e) {}
+		var why = [];
+		if (typeof WebAssembly !== 'object') why.push(isIOS ? 'WebAssembly is switched off. This happens with iPhone <b>Lockdown Mode</b>: open Settings › Privacy &amp; Security › Lockdown Mode and exclude this website (or turn it off), then reload.' : 'This browser has WebAssembly switched off.');
+		if (!gl2) why.push(isIOS ? 'WebGL 2 is not available. Please update to <b>iOS 15 or newer</b> (Settings › General › Software Update).' : 'WebGL 2 graphics are not available. Update the browser, turn on hardware acceleration, or try Chrome, Edge, Firefox or Safari 15+.');
+		return why;
+	};
+	window.addEventListener('error', function (ev) { if (!window.__godot_ready) window.__gt_lastErr = String(ev.message || ev.error || ''); });
+	setTimeout(function () {
+		var err = document.getElementById('gt-err'), pct = document.getElementById('gt-pct');
+		if (!window.__godot_ready && err && pct && err.style.display !== 'block') {
+			pct.innerHTML = 'Still loading… this can take a minute on a slow connection.<br>If it stays stuck, tap Reload. On iPhone, close other Safari tabs first.';
+			gtShow('gt-reload', 'inline-block');
+		}
+	}, 45000);
+}());
+		</script>
+		<script>
+// Smaller download: the engine (index.wasm, about 40 MB) is also published gzipped as
+// index.wasm.gz (about 10 MB). Fetch that and unpack it in the browser, whether or not the
+// host compresses .wasm itself. Anything unusual (old browser, missing file, data that is
+// not gzip) falls back to the plain file, so the page always starts.
+(function () {
+	if (!window.fetch || !window.ReadableStream || typeof DecompressionStream === 'undefined') return;
+	var plainFetch = window.fetch.bind(window);
+	var failed = false;
+	function unpack(res) {
+		var reader = res.body.getReader();
+		return reader.read().then(function (first) {
+			var head = first.value;
+			var gz = !!(head && head.length > 1 && head[0] === 0x1f && head[1] === 0x8b);
+			var body = new ReadableStream({
+				start: function (c) { if (head) c.enqueue(head); if (first.done) c.close(); },
+				pull: function (c) { return reader.read().then(function (r) { if (r.done) c.close(); else c.enqueue(r.value); }); },
+				cancel: function (why) { return reader.cancel(why); },
+			});
+			if (gz) body = body.pipeThrough(new DecompressionStream('gzip'));
+			return new Response(body, { status: 200, headers: { 'Content-Type': 'application/wasm' } });
+		});
+	}
+	window.fetch = function (input, init) {
+		var url = typeof input === 'string' ? input : '';
+		if (failed || init || !/(^|\/)index\.wasm$/.test(url)) return plainFetch(input, init);
+		// On the website Hexcade Kids sits in kids/ next to Hexcade, built from the same
+		// engine (build_web.sh checks the files match before it sets HEXCADE_SHARED_ENGINE).
+		// Take Hexcade's copy so a child coming from Hexcade gets it from the browser cache;
+		// if that copy is missing, use this folder's own.
+		var shared = window.HEXCADE_SHARED_ENGINE;
+		if (shared && url.indexOf('/') < 0) {
+			var own = input;
+			return plainFetch(shared + url, { method: 'HEAD' }).then(function (h) {
+				if (!h.ok) throw new Error('no shared engine');
+				input = url = shared + url;
+				return window.fetch(input);
+			}).catch(function () { window.HEXCADE_SHARED_ENGINE = ''; return window.fetch(own); });
+		}
+		function viaGz() {
+			return plainFetch(url + '.gz').then(function (res) {
+				if (!res.ok || !res.body) throw new Error('no ' + url + '.gz');
+				return unpack(res);
+			}).catch(function (e) {
+				failed = true;
+				console.warn('Hexcade: using the uncompressed engine file:', e && e.message);
+				return plainFetch(input);
+			});
+		}
+		// If the host already compresses index.wasm (gzip or brotli), take the plain file:
+		// it is as small, and the browser can reuse its compiled copy on the next visit.
+		return plainFetch(url, { method: 'HEAD' }).then(function (h) {
+			var enc = (h.ok && h.headers.get('Content-Encoding')) || '';
+			return /gzip|br|zstd|deflate/i.test(enc) ? plainFetch(input) : viaGz();
+		}, viaGz);
+	};
+}());
+		</script>
+		<script src="index.js"></script>
+		<script>
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":2182492,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_THREADS_ENABLED = false;
+GODOT_CONFIG['ensureCrossOriginIsolationHeaders'] = false;  // single-threaded build: no COOP/COEP needed (GitHub Pages cannot send them)
+const engine = new Engine(GODOT_CONFIG);
+
+(function () {
+	const statusOverlay = document.getElementById('status');
+	const statusProgress = document.getElementById('status-progress');
+	const statusNotice = document.getElementById('status-notice');
+
+	let initializing = true;
+	let statusMode = '';
+
+	function setStatusMode(mode) {
+		if (statusMode === mode || !initializing) {
+			return;
+		}
+		if (mode === 'hidden') {
+			statusOverlay.remove();
+			initializing = false;
+			return;
+		}
+		statusOverlay.style.visibility = 'visible';
+		statusProgress.style.display = mode === 'progress' ? 'block' : 'none';
+		statusNotice.style.display = mode === 'notice' ? 'block' : 'none';
+		statusMode = mode;
+	}
+
+	function setStatusNotice(text) {
+		while (statusNotice.lastChild) {
+			statusNotice.removeChild(statusNotice.lastChild);
+		}
+		const lines = text.split('\n');
+		lines.forEach((line) => {
+			statusNotice.appendChild(document.createTextNode(line));
+			statusNotice.appendChild(document.createElement('br'));
+		});
+	}
+
+	function displayFailureNotice(err) {
+		console.error(err);
+		var m = (err && err.message) ? err.message : String(err || 'unknown error');
+		window.gtFail('<b>The games could not start.</b><br>' + m.replace(/</g, '&lt;') + '<br><br>' + (window.GT_IS_IOS ? 'On iPhone: update iOS, close other tabs, make sure Lockdown Mode is off for this site, then tap Reload.' : 'Try reloading, or use an up-to-date Chrome, Edge, Firefox or Safari.'));
+		if (err instanceof Error) {
+			setStatusNotice(err.message);
+		} else if (typeof err === 'string') {
+			setStatusNotice(err);
+		} else {
+			setStatusNotice('An unknown error occurred.');
+		}
+		setStatusMode('notice');
+		initializing = false;
+	}
+
+	const missing = Engine.getMissingFeatures({
+		threads: GODOT_THREADS_ENABLED,
+	});
+
+	const why = window.gtCheck();
+	if (why.length) { window.gtFail('<b>This browser can\'t run the games yet.</b><br><br>' + why.join('<br><br>')); return; }
+	if (missing.length !== 0) {
+		if (GODOT_CONFIG['serviceWorker'] && GODOT_CONFIG['ensureCrossOriginIsolationHeaders'] && 'serviceWorker' in navigator) {
+			let serviceWorkerRegistrationPromise;
+			try {
+				serviceWorkerRegistrationPromise = navigator.serviceWorker.getRegistration();
+			} catch (err) {
+				serviceWorkerRegistrationPromise = Promise.reject(new Error('Service worker registration failed.'));
+			}
+			// There's a chance that installing the service worker would fix the issue
+			Promise.race([
+				serviceWorkerRegistrationPromise.then((registration) => {
+					if (registration != null) {
+						return Promise.reject(new Error('Service worker already exists.'));
+					}
+					return registration;
+				}).then(() => engine.installServiceWorker()),
+				// For some reason, `getRegistration()` can stall
+				new Promise((resolve) => {
+					setTimeout(() => resolve(), 2000);
+				}),
+			]).then(() => {
+				// Reload if there was no error.
+				window.location.reload();
+			}).catch((err) => {
+				console.error('Error while registering service worker:', err);
+			});
+		} else {
+			// Display the message as usual
+			const missingMsg = 'Error\nThe following features required to run Godot projects on the Web are missing:\n';
+			displayFailureNotice(missingMsg + missing.join('\n'));
+		}
+	} else {
+		setStatusMode('progress');
+		engine.startGame({
+			'onProgress': function (current, total) {
+				if (current > 0 && total > 0) {
+					var pc = Math.min(99, Math.round(100 * current / total));
+					var fill = document.getElementById('gt-fill'), pct = document.getElementById('gt-pct');
+					if (fill) fill.style.width = pc + '%';
+					if (pct) pct.textContent = 'Getting ready… ' + pc + '%';
+					statusProgress.value = current;
+					statusProgress.max = total;
+				} else {
+					statusProgress.removeAttribute('value');
+					statusProgress.removeAttribute('max');
+				}
+			},
+		}).then(() => {
+			setStatusMode('hidden');
+			window.__godot_ready = true;
+			var ld = document.getElementById('gt-load'); if (ld) ld.remove();
+			var cv = document.getElementById('canvas');
+			cv.addEventListener('webglcontextlost', function (ev) {
+				ev.preventDefault();
+				var d = document.createElement('div'); d.id = 'gt-load'; d.innerHTML = '<h1>HEXCADE KIDS</h1><div id="gt-err" style="display:block"><b>The graphics were reset by the browser</b> (usually low memory on the phone). Close other tabs and tap Reload.</div><button onclick="location.reload()">Reload</button>';
+				document.body.appendChild(d);
+			});
+		}, displayFailureNotice);
+	}
+}());
+		</script>
+	</body>
+</html>
+
