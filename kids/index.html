@@ -106,6 +106,13 @@ body {
 		<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
 <link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+	<script>
+			// Godot web counts one finger twice (touch drag + pointermove), so pages scrolled about 2x the finger.
+			// Touch input still reaches Godot through the touch events; only the duplicate pointer motion is dropped.
+			window.addEventListener('pointermove', function (e) {
+				if (e.pointerType === 'touch') { e.stopImmediatePropagation(); }
+			}, true);
+		</script>
 	<script>window.HEXCADE_SHARED_ENGINE='../';</script></head>
 	<body>
 		<canvas id="canvas">
@@ -233,7 +240,7 @@ body {
 		</script>
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":2182492,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":2184208,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 GODOT_CONFIG['ensureCrossOriginIsolationHeaders'] = false;  // single-threaded build: no COOP/COEP needed (GitHub Pages cannot send them)
 const engine = new Engine(GODOT_CONFIG);
